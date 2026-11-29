@@ -22,9 +22,9 @@ interface BillingRecord {
   payment_method: string;
   payment_details: any;
   sex?: string;
-age_years?:number;
-age_months?:number;
-age_days?:number;
+  age_years?: number;
+  age_months?: number;
+  age_days?: number;
   mobile_number?: string;
   father_husband_name?: string;
   hospital_name?: string;
@@ -83,101 +83,60 @@ export default function CounterBillingHistory() {
     }
   };
 
-  // 🩸 Fetch Billing Data (with filters)
-  // const fetchBillings = async () => {
-  //   try {
-  //     setLoading(true);
-  //     setError(null);
+  const fetchBillings = async () => {
+    try {
+      setLoading(true);
+      setError(null);
 
-  //     const userId = localStorage.getItem("userId"); // 👈 get from localStorage
+      const roleRaw = localStorage.getItem("userRole");
+      const role = roleRaw?.trim().toLowerCase();
 
-  //     const params: any = {
-  //       page,
-  //       limit,
-  //     };
+      // const isAdmin = role === "Admin";
+      // const isAccountant = role === "Accountant";
+      // const isBillingStaff = role === "Billing_Staff";
 
-  //     // Apply filters
-  //     if (filters.fromDate) params.fromDate = filters.fromDate;
-  //     if (filters.toDate) params.toDate = filters.toDate;
-  //     if (filters.patientName) params.patient_name = filters.patientName;
-  //     if (filters.mobileNumber) params.mobile_number = filters.mobileNumber;
-  //     if (filters.paymentMethod && filters.paymentMethod !== "All") {
-  //       params.payment_method = filters.paymentMethod;
-  //     }
-  //     if (filters.category && filters.category !== "All")
-  //       params.particulars = filters.category;
 
-  //     // ⭐ ADD USER ID (optional)
-  //     if (userId) params.user_id = userId;
+      const isAdmin = role === "admin";
+      const isAccountant = role === "accountant";
+      const isBillingStaff = role === "billing_staff";
 
-  //     const res = await axiosInstance.get(ProjectApiList.billings, { params });
+      const params: any = {
+        page,
+        limit,
+      };
 
-  //     const { data, totalPages, totalRecords } = res.data;
+      // ✅ Filters
+      if (filters.fromDate) params.fromDate = filters.fromDate;
+      if (filters.toDate) params.toDate = filters.toDate;
+      if (filters.patientName) params.patient_name = filters.patientName;
+      if (filters.mobileNumber) params.mobile_number = filters.mobileNumber;
+      if (filters.paymentMethod && filters.paymentMethod !== "All") {
+        params.payment_method = filters.paymentMethod;
+      }
+      if (filters.category && filters.category !== "All") {
+        params.particulars = filters.category;
+      }
 
-  //     setBillingRecords(data || []);
-  //     setPagination({ totalPages, totalRecords });
-  //   } catch (err) {
-  //     console.error(err);
-  //     setError("Failed to fetch billing records.");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
+      // ⭐ IMPORTANT FIX
+      if (!isAdmin && !isAccountant && !isBillingStaff) {
+        const userId = localStorage.getItem("userId");
+        if (userId) params.user_id = userId;
+      }
 
-const fetchBillings = async () => {
-  try {
-    setLoading(true);
-    setError(null);
+      const res = await axiosInstance.get(ProjectApiList.billings, { params });
 
-    const roleRaw = localStorage.getItem("userRole");
-    const role = roleRaw?.trim().toLowerCase();
+      const { data, totalPages, totalRecords } = res.data;
 
-    // const isAdmin = role === "Admin";
-    // const isAccountant = role === "Accountant";
-    // const isBillingStaff = role === "Billing_Staff";
-    
+      setBillingRecords(data || []);
+      setPagination({ totalPages, totalRecords });
 
-const isAdmin = role === "admin";
-const isAccountant = role === "accountant";
-const isBillingStaff = role === "billing_staff";
-
-    const params: any = {
-      page,
-      limit,
-    };
-
-    // ✅ Filters
-    if (filters.fromDate) params.fromDate = filters.fromDate;
-    if (filters.toDate) params.toDate = filters.toDate;
-    if (filters.patientName) params.patient_name = filters.patientName;
-    if (filters.mobileNumber) params.mobile_number = filters.mobileNumber;
-    if (filters.paymentMethod && filters.paymentMethod !== "All") {
-      params.payment_method = filters.paymentMethod;
+    } catch (err) {
+      console.error(err);
+      setError("Failed to fetch billing records.");
+    } finally {
+      setLoading(false);
     }
-    if (filters.category && filters.category !== "All") {
-      params.particulars = filters.category;
-    }
-
-    // ⭐ IMPORTANT FIX
-    if (!isAdmin && !isAccountant && !isBillingStaff) {
-      const userId = localStorage.getItem("userId");
-      if (userId) params.user_id = userId;
-    }
-
-    const res = await axiosInstance.get(ProjectApiList.billings, { params });
-
-    const { data, totalPages, totalRecords } = res.data;
-
-    setBillingRecords(data || []);
-    setPagination({ totalPages, totalRecords });
-
-  } catch (err) {
-    console.error(err);
-    setError("Failed to fetch billing records.");
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   useEffect(() => {
     fetchBillings();
@@ -198,264 +157,185 @@ const isBillingStaff = role === "billing_staff";
     fetchBillings();
   };
 
-    const roleRaw = localStorage.getItem("userRole");
-const isAccountant = roleRaw === "Accountant";
-const isBillingStaff = roleRaw === "Billing_Staff";
-const isAdmin = roleRaw === "Admin";
+  const roleRaw = localStorage.getItem("userRole");
+  const isAccountant = roleRaw === "Accountant";
+  const isBillingStaff = roleRaw === "Billing_Staff";
+  const isAdmin = roleRaw === "Admin";
 
 
 
   const handleBulkExport = async () => {
-try {
-// const userId = localStorage.getItem("userId");
+    try {
+      // const userId = localStorage.getItem("userId");
 
 
-const params: any = {
-  page: 1,
-  limit: 10000,
-};
+      const params: any = {
+        page: 1,
+        limit: 10000,
+      };
 
-// ✅ Apply SAME filters
-if (filters.fromDate) params.fromDate = filters.fromDate;
-if (filters.toDate) params.toDate = filters.toDate;
-if (filters.patientName) params.patient_name = filters.patientName;
-if (filters.mobileNumber) params.mobile_number = filters.mobileNumber;
+      // ✅ Apply SAME filters
+      if (filters.fromDate) params.fromDate = filters.fromDate;
+      if (filters.toDate) params.toDate = filters.toDate;
+      if (filters.patientName) params.patient_name = filters.patientName;
+      if (filters.mobileNumber) params.mobile_number = filters.mobileNumber;
 
-if (filters.paymentMethod && filters.paymentMethod !== "All") {
-  params.payment_method = filters.paymentMethod;
-}
+      if (filters.paymentMethod && filters.paymentMethod !== "All") {
+        params.payment_method = filters.paymentMethod;
+      }
 
-if (filters.category && filters.category !== "All") {
-  params.particulars = filters.category;
-}
+      if (filters.category && filters.category !== "All") {
+        params.particulars = filters.category;
+      }
 
-if (!isAdmin && !isAccountant && !isBillingStaff) {
-  const userId = localStorage.getItem("userId");
-  if (userId) params.user_id = userId;
-}
+      if (!isAdmin && !isAccountant && !isBillingStaff) {
+        const userId = localStorage.getItem("userId");
+        if (userId) params.user_id = userId;
+      }
 
-// if (userId) params.user_id = userId;
+      // if (userId) params.user_id = userId;
 
-// 🔥 Fetch filtered data
-const res = await axiosInstance.get(ProjectApiList.billings, { params });
-const records = res.data.data || [];
+      // 🔥 Fetch filtered data
+      const res = await axiosInstance.get(ProjectApiList.billings, { params });
+      const records = res.data.data || [];
 
-// 🔥 Fetch hospitals for commission mapping
-const hospitalRes = await axiosInstance.get(ProjectApiList.hospitals);
-const hospitalMap: any = {};
+      // 🔥 Fetch hospitals for commission mapping
+      const hospitalRes = await axiosInstance.get(ProjectApiList.hospitals);
+      const hospitalMap: any = {};
 
-hospitalRes.data.data.forEach((h: any) => {
-  hospitalMap[h.hospital_name] = h.commission;
-});
+      hospitalRes.data.data.forEach((h: any) => {
+        hospitalMap[h.hospital_name] = h.commission;
+      });
 
-let csvRows: string[] = [];
+      let csvRows: string[] = [];
 
-// ✅ HEADER
-csvRows.push([
-  "Bill No",
-  "Patient Name",
-  "Mobile",
-    ...(isAccountant ? ["Hospital", "Commission"] : []), 
-  // "Hospital",
-  // "Commission",
-  "Ward",
-  "Age",
-  "Father/Husband",
-  "Date",
-  "Particulars",
-  "Quantity",
-  "Rate",
-  "Crossmatch",
-  "Bill Total",
-  "Paid",
-  "Payment Method",
-  "Remark",
-  "Txn / UTR",
-  "HOSPITAL PATIENT REG. NO",
-  "HOSPITAL BILL"
-].join(","));
+      // ✅ HEADER
+      csvRows.push([
+        "Bill No",
+        "Patient Name",
+        "Mobile",
+        ...(isAccountant ? ["Hospital", "Commission"] : []),
+        // "Hospital",
+        // "Commission",
+        "Ward",
+        "Age",
+        "Father/Husband",
+        "Date",
+        "Particulars",
+        "Quantity",
+        "Rate",
+        "Crossmatch",
+        "Bill Total",
+        "Paid",
+        "Payment Method",
+        "Remark",
+        "Txn / UTR",
+        "HOSPITAL PATIENT REG. NO",
+        "HOSPITAL BILL"
+      ].join(","));
 
-// ✅ DATA
-records.forEach((record: any) => {
-  const components = record.blood_component_details || [];
+      // ✅ DATA
+      records.forEach((record: any) => {
+        const components = record.blood_component_details || [];
 
-  const rawCommission = hospitalMap[record.hospital_name];
+        const rawCommission = hospitalMap[record.hospital_name];
 
-const commission =
-  rawCommission !== undefined && rawCommission !== null
-    ? ((record.total_amount * rawCommission) / 100).toFixed(2)
-    : "";
+        const commission =
+          rawCommission !== undefined && rawCommission !== null
+            ? ((record.total_amount * rawCommission) / 100).toFixed(2)
+            : "";
 
-//   const rawCommission = hospitalMap[record.hospital_name];
+        //   const rawCommission = hospitalMap[record.hospital_name];
 
-// const commission =
-//   rawCommission !== undefined && rawCommission !== null
-//     ? `${rawCommission}%`
-//     : "";
+        // const commission =
+        //   rawCommission !== undefined && rawCommission !== null
+        //     ? `${rawCommission}%`
+        //     : "";
 
-  // const commission = hospitalMap[record.hospital_name] || "";
+        // const commission = hospitalMap[record.hospital_name] || "";
 
-  components.forEach((item: any) => {
-    csvRows.push([
-      record.bill_no,
-      record.patient_name,
-      record.mobile_number,
-      ...(isAccountant ? [record.hospital_name, commission] : []),
-      // record.hospital_name,
-      // commission, 
-      record.ward,
-       formatAge(
-    record.age_years,
-    record.age_months,
-    record.age_days
-  ),
-      record.father_husband_name,
-      new Date(record.date).toLocaleDateString(),
-      item.particulars,
-      item.quantity,
-      item.rate,
-      item.crossmatch,
-      record.total_amount,
-      record.is_paid ? "Yes" : "No",
-      record.payment_method,
-      record.payment_details?.remarks || "",
-      record.payment_details?.utr || record.payment_details?.transaction_number || "",
-      record.hos_pat_reg || "",
-      record.hos_bill || "",
-    ].join(","));
-  });
-});
+        components.forEach((item: any) => {
+          csvRows.push([
+            record.bill_no,
+            record.patient_name,
+            record.mobile_number,
+            ...(isAccountant ? [record.hospital_name, commission] : []),
+            // record.hospital_name,
+            // commission, 
+            record.ward,
+            formatAge(
+              record.age_years,
+              record.age_months,
+              record.age_days
+            ),
+            record.father_husband_name,
+            new Date(record.date).toLocaleDateString(),
+            item.particulars,
+            item.quantity,
+            item.rate,
+            item.crossmatch,
+            record.total_amount,
+            record.is_paid ? "Yes" : "No",
+            record.payment_method,
+            record.payment_details?.remarks || "",
+            record.payment_details?.utr || record.payment_details?.transaction_number || "",
+            record.hos_pat_reg || "",
+            record.hos_bill || "",
+          ].join(","));
+        });
+      });
 
-// 📁 Download
-const blob = new Blob([csvRows.join("\n")], { type: "text/csv" });
-const url = window.URL.createObjectURL(blob);
+      // 📁 Download
+      const blob = new Blob([csvRows.join("\n")], { type: "text/csv" });
+      const url = window.URL.createObjectURL(blob);
 
-const link = document.createElement("a");
-link.href = url;
-link.download = "billing_export.csv";
-link.click();
-
-
-} catch (err) {
-console.error("Export failed:", err);
-alert("Failed to export data");
-}
-};
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "billing_export.csv";
+      link.click();
 
 
-  // const handleBulkExport = async () => {
-  //   try {
-  //     // 🔥 Fetch ALL data (ignore pagination)
-  //     const res = await axiosInstance.get(ProjectApiList.billings, {
-  //       params: {
-  //         page: 1,
-  //         limit: 10000, // large limit for full export
-  //       },
-  //     });
+    } catch (err) {
+      console.error("Export failed:", err);
+      alert("Failed to export data");
+    }
+  };
 
-  //     const records = res.data.data || [];
-
-  //     let csvRows: string[] = [];
-
-  //     // ✅ CSV HEADER (matches your Excel)
-  //     csvRows.push([
-  //       "Bill No",
-  //       "Patient Name",
-  //       "Mobile",
-  //       "Hospital",
-  //       "Ward",
-  //       "Father/Husband",
-  //       "Date",
-  //       "Particulars",
-  //       "Quantity",
-  //       "Rate",
-  //       "Crossmatch",
-  //       "Bill Total",
-  //       "Paid",
-  //       "Payment Method",
-  //       "Remark",
-  //       "Txn / UTR",
-  //       "HOSPITAL PATIENT REG. NO",
-  //       "HOSPITAL BILL"
-  //     ].join(","));
-
-  //     // ✅ Flatten data (IMPORTANT)
-  //     records.forEach((record: any) => {
-  //       const components = record.blood_component_details || [];
-
-  //       components.forEach((item: any) => {
-  //         csvRows.push([
-  //           record.bill_no,
-  //           record.patient_name,
-  //           record.mobile_number,
-  //           record.hospital_name,
-  //           record.ward,
-  //           record.father_husband_name,
-  //           new Date(record.date).toLocaleDateString(),
-  //           item.particulars,
-  //           item.quantity,
-  //           item.rate,
-  //           item.crossmatch,
-  //           record.total_amount,
-  //           record.is_paid ? "Yes" : "No",
-  //           record.payment_method,
-  //           record.payment_details?.remarks || "",
-  //           record.payment_details?.utr || record.payment_details?.transaction_number || "",
-  //           record.hos_pat_reg || "",
-  //           record.hos_bill || "",
-  //         ].join(","));
-  //       });
-  //     });
-
-  //     // 📁 Create file
-  //     const blob = new Blob([csvRows.join("\n")], { type: "text/csv" });
-  //     const url = window.URL.createObjectURL(blob);
-
-  //     const link = document.createElement("a");
-  //     link.href = url;
-  //     link.download = "billing_export.csv";
-  //     link.click();
-
-  //   } catch (err) {
-  //     console.error("Export failed:", err);
-  //     alert("Failed to export data");
-  //   }
-  // };
 
   const role = localStorage.getItem("userRole");
-  
+
 
   console.log("rolerolerolerole", role)
 
- const formatAge = (
-  y?: number | string,
-  m?: number | string,
-  d?: number | string
-) => {
-  const years = Number(y ?? 0);
-  const months = Number(m ?? 0);
-  const days = Number(d ?? 0);
+  const formatAge = (
+    y?: number | string,
+    m?: number | string,
+    d?: number | string
+  ) => {
+    const years = Number(y ?? 0);
+    const months = Number(m ?? 0);
+    const days = Number(d ?? 0);
 
-  // if completely missing
-  if (!years && !months && !days) return "N/A";
+    // if completely missing
+    if (!years && !months && !days) return "N/A";
 
-  const parts: string[] = [];
+    const parts: string[] = [];
 
-  // show properly
-  if (years > 0) parts.push(`${years}y`);
-  if (months > 0) parts.push(`${months}m`);
-  if (days > 0) parts.push(`${days}d`);
+    // show properly
+    if (years > 0) parts.push(`${years}y`);
+    if (months > 0) parts.push(`${months}m`);
+    if (days > 0) parts.push(`${days}d`);
 
-  return parts.join(" ");
-};
+    return parts.join(" ");
+  };
 
 
-console.log("AGE DEBUG:", {
-  years: selectedRecord?.age_years,
-  months: selectedRecord?.age_months,
-  days: selectedRecord?.age_days,
-  full: selectedRecord
-});
+  console.log("AGE DEBUG:", {
+    years: selectedRecord?.age_years,
+    months: selectedRecord?.age_months,
+    days: selectedRecord?.age_days,
+    full: selectedRecord
+  });
 
   return (
     <div className="p-8">
@@ -472,8 +352,8 @@ console.log("AGE DEBUG:", {
         </div>
 
 
-{(isAccountant || isBillingStaff) && (       
-     <button
+        {(isAccountant || isBillingStaff) && (
+          <button
             onClick={handleBulkExport}
             className="bg-green-600 text-white cursor-pointer px-5 py-2 rounded-md font-semibold hover:bg-green-700"
           >
@@ -555,61 +435,61 @@ console.log("AGE DEBUG:", {
           </div>
         </div>
 
-  {role !== "Counter" && (
-        <div className="grid grid-cols-3 gap-6 mt-4">
+        {role !== "Counter" && (
+          <div className="grid grid-cols-3 gap-6 mt-4">
 
-          {/* Patient Name */}
-          <div>
-            <label className="block text-sm font-medium mb-2">Patient Name</label>
-            <input
-              type="text"
-              value={filters.patientName}
-              onChange={(e) =>
-                setFilters({ ...filters, patientName: e.target.value })
-              }
-              className="w-full px-4 py-2 border rounded-lg"
-              placeholder="Search by name"
-            />
+            {/* Patient Name */}
+            <div>
+              <label className="block text-sm font-medium mb-2">Patient Name</label>
+              <input
+                type="text"
+                value={filters.patientName}
+                onChange={(e) =>
+                  setFilters({ ...filters, patientName: e.target.value })
+                }
+                className="w-full px-4 py-2 border rounded-lg"
+                placeholder="Search by name"
+              />
+            </div>
+
+            {/* Mobile Number */}
+            <div>
+              <label className="block text-sm font-medium mb-2">Mobile Number</label>
+              <input
+                type="text"
+                value={filters.mobileNumber}
+                onChange={(e) =>
+                  setFilters({ ...filters, mobileNumber: e.target.value })
+                }
+                className="w-full px-4 py-2 border rounded-lg"
+                placeholder="Search by mobile"
+              />
+            </div>
+
+            {/* Payment Method */}
+
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Payment Method</label>
+              <select
+                value={filters.paymentMethod}
+                onChange={(e) =>
+                  setFilters({ ...filters, paymentMethod: e.target.value })
+                }
+                className="w-full px-4 py-2 border rounded-lg"
+              >
+                <option value="All">All</option>
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+                <option value="FOC">FOC</option>
+                <option value="Credit">Credit</option>
+                <option value="Bank">Bank</option>
+                <option value="Discount">Discount</option>
+              </select>
+            </div>
+
           </div>
-
-          {/* Mobile Number */}
-          <div>
-            <label className="block text-sm font-medium mb-2">Mobile Number</label>
-            <input
-              type="text"
-              value={filters.mobileNumber}
-              onChange={(e) =>
-                setFilters({ ...filters, mobileNumber: e.target.value })
-              }
-              className="w-full px-4 py-2 border rounded-lg"
-              placeholder="Search by mobile"
-            />
-          </div>
-
-          {/* Payment Method */}
-                
-
-          <div>
-            <label className="block text-sm font-medium mb-2">Payment Method</label>
-            <select
-              value={filters.paymentMethod}
-              onChange={(e) =>
-                setFilters({ ...filters, paymentMethod: e.target.value })
-              }
-              className="w-full px-4 py-2 border rounded-lg"
-            >
-              <option value="All">All</option>
-              <option value="Cash">Cash</option>
-              <option value="Card">Card</option>
-              <option value="FOC">FOC</option>
-              <option value="Credit">Credit</option>
-              <option value="Bank">Bank</option>
-              <option value="Discount">Discount</option>
-            </select>
-          </div>
-                  
-        </div>
-  )}
+        )}
 
         <div className="flex justify-end gap-4 mt-6">
           <button
@@ -654,12 +534,12 @@ console.log("AGE DEBUG:", {
                   {/* <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Is Paid</th> */}
                   <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Payment Method</th>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Status</th>   {/* NEW */}
-<th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Remarks</th> {/* NEW */}
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Remarks</th> {/* NEW */}
                   <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {billingRecords.map((record) => (
+                {billingRecords?.map((record) => (
                   <tr key={record.id} className="border-b border-gray-100 hover:bg-gray-50 transition">
                     <td className="px-6 py-4 text-sm font-medium text-blue-600">{record.bill_no}</td>
                     <td className="px-6 py-4 text-sm text-gray-900">
@@ -667,7 +547,7 @@ console.log("AGE DEBUG:", {
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-900">{record.patient_name}</td>
                     <td className="px-6 py-4 text-sm text-gray-900">
-                      {record.blood_component_details
+                      {record?.blood_component_details
                         .map((item) => `${item.particulars} (${item.quantity})`)
                         .join(", ")}
                     </td>
@@ -686,31 +566,31 @@ console.log("AGE DEBUG:", {
                       )}
                     </td> */}
                     <td className="px-6 py-4 text-sm text-gray-900">
-                      {record.payment_method || "-"}
+                      {record?.payment_method || "-"}
                     </td>
-                    
-                    <td className="px-6 py-4 text-sm">
-  {record.is_cancelled ? (
-    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-200 text-gray-800">
-      Cancelled
-    </span>
-  ) : record.is_paid ? (
-    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-      Paid
-    </span>
-  ) : (
-    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
-      Unpaid
-    </span>
-  )}
-</td>
 
-{/* ✅ REMARKS */}
-<td className="px-6 py-4 text-sm text-gray-700">
-  {record.payment_details?.remarks ||
-   record?.cancel_remark ||
-   "-"}
-</td>
+                    <td className="px-6 py-4 text-sm">
+                      {record?.is_cancelled ? (
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-200 text-gray-800">
+                          Cancelled
+                        </span>
+                      ) : record.is_paid ? (
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                          Paid
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                          Unpaid
+                        </span>
+                      )}
+                    </td>
+
+                    {/* ✅ REMARKS */}
+                    <td className="px-6 py-4 text-sm text-gray-700">
+                      {record.payment_details?.remarks ||
+                        record?.cancel_remark ||
+                        "-"}
+                    </td>
                     <td className="px-6 py-4 text-sm flex gap-2">
                       <button
                         title="View Details"
@@ -840,13 +720,13 @@ console.log("AGE DEBUG:", {
                     <p><strong>Patient Name:</strong> {selectedRecord.patient_name}</p>
                     {/* <p><strong>Age:</strong> {selectedRecord.age} Yr</p> */}
                     <p>
-  <strong>Age:</strong>{" "}
-  {formatAge(
-    selectedRecord.age_years,
-    selectedRecord.age_months,
-    selectedRecord.age_days
-  )}
-</p>
+                      <strong>Age:</strong>{" "}
+                      {formatAge(
+                        selectedRecord.age_years,
+                        selectedRecord.age_months,
+                        selectedRecord.age_days
+                      )}
+                    </p>
                     {/* <p>
   <strong>Age:</strong>{" "}
  {selectedRecord.age_years},
