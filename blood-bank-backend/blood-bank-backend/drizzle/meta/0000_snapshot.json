@@ -1,5 +1,5 @@
 {
-  "id": "d7c94ef3-daae-4cbf-821c-0d47719ba6ed",
+  "id": "fec298c7-03db-4610-b510-f7817b042fbe",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -52,11 +52,29 @@
           "primaryKey": false,
           "notNull": true
         },
+        "age_years": {
+          "name": "age_years",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "age_months": {
+          "name": "age_months",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "age_days": {
+          "name": "age_days",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "age": {
           "name": "age",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "mobile_number": {
           "name": "mobile_number",
@@ -143,8 +161,14 @@
           "primaryKey": false,
           "notNull": false
         },
-        "new_test_column": {
-          "name": "new_test_column",
+        "temp_test_column": {
+          "name": "temp_test_column",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "new_field": {
+          "name": "new_field",
           "type": "varchar(50)",
           "primaryKey": false,
           "notNull": false
